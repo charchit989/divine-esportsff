@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIVINE ESPORTS — Believe • Focus • Conquer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #070709;
+      --bg-card: #0f1015;
+      --gold-primary: #d4af37;
+      --gold-bright: #f5d061;
+      --gold-dark: #8a6d1b;
+    }
+    body {
+      background-color: var(--bg-obsidian);
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Cinzel', serif; }
+    .font-gaming { font-family: 'Rajdhani', sans-serif; }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f5d061 0%, #d4af37 50%, #99771d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #f5d061 0%, #d4af37 60%, #a67c1e 100%);
+      color: #070709;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(212, 175, 55, 0.35);
+    }
+    .obsidian-card {
+      background: linear-gradient(180deg, rgba(20, 21, 29, 0.92) 0%, rgba(11, 12, 17, 0.96) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .obsidian-card:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070709; }
+    ::-webkit-scrollbar-thumb { background: #3b3116; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-black">
+
+  <!-- FIREBASE REAL-TIME SYNC MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB4XEMB35R2ug3tIfpPfpPFxuOnZFyIjck",
+      authDomain: "divine-esportsff.firebaseapp.com",
+      projectId: "divine-esportsff",
+      storageBucket: "divine-esportsff.firebasestorage.app",
+      messagingSenderId: "838684205081",
+      appId: "1:838684205081:web:bd31f53d2a1817531cca88",
+      measurementId: "G-82F30Y2DT5"
+    };
+
+    try {
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getFirestore(app);
+      const stateRef = doc(db, "divine_esports", "live_platform_state");
+
+      window.cloudSaveState = async (payload) => {
+        try {
+          await setDoc(stateRef, { payload: JSON.stringify(payload), updatedAt: Date.now() }, { merge: true });
+          window.cloudStatus = "connected";
+        } catch (err) {
+          console.error("Firebase write error:", err);
+          window.cloudStatus = "error";
+        }
+      };
+
+      onSnapshot(stateRef, (snap) => {
+        window.cloudStatus = "connected";
+        if (snap.exists() && snap.data().payload) {
+          const remoteState = JSON.parse(snap.data().payload);
+          if (window.applyRemoteCloudState) {
+            window.applyRemoteCloudState(remoteState);
+          }
+        } else if (window.getFullStateForCloud) {
+          window.cloudSaveState(window.getFullStateForCloud());
+        }
+      }, (err) => {
+        console.warn("Firestore listener warning:", err);
+        window.cloudStatus = "offline";
+      });
+    } catch (e) {
+      console.error("Firebase init failed:", e);
+      window.cloudStatus = "offline";
+    }
+  </script>
+
+  <!-- APP ROOT -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <script>
+    // =========================================================================
+    // CENTRALIZED SITE_CONFIG (Also editable directly inside the Admin Panel)
+    // =========================================================================
+    const DEFAULT_SITE_CONFIG = {
+      BRAND: {
+        name: "DIVINE ESPORTS",
+        taglineTop: "BELIEVE • FOCUS • CONQUER",
+        taglineBottom: "VICTORY AWAITS • UNITE AND OVERCOME",
+        logoUrl: "", // Optional custom image URL; falls back to Divine Crest SVG
+        discordUrl: "https://discord.gg/",
+        youtubeUrl: "https://youtube.com/@DIVINE_ESPORTSff",
+        instagramUrl: "https://instagram.com/"
+      },
+      LEADERSHIP: {
+        founder: "Dragon",
+        owner: "Gary",
+        caster: "Dragon",
+        description: "Premier competitive esports organization hosting high-stakes Free Fire MAX tournaments, daily scrims, and championship leagues."
+      },
+      ACCESS_CONTROL: {
+        adminPanelAccessCode: "DIVINE-OWNER-2026", // Change Admin Panel Access Code here
+        autoGrantOwnerOnLogin: true,               // Automatically grants OWNER access to your logged-in ID
+        ownerIds: ["DE-1001", "DE-1002"],
+        ownerIgns: ["Dragon", "Gary"]
+      },
+      WELCOME_MODAL: {
+        enabled: true,
+        badge: "OFFICIAL ESPORTS PORTAL",
+        title: "WELCOME TO DIVINE ESPORTS",
+        subtitle: "Enter the arena. Build your verified squad, compete in official tournaments, and unlock private Match Lobby IDPs."
+      },
+      TOURNAMENTS: [
+        {
+          id: "T-01",
+          title: "DIVINE WEEKLY SHOWDOWN",
+          game: "Free Fire MAX • Battle Royale",
+          status: "UPCOMING",
+          prizePool: "₹5,000",
+          entryFee: "FREE",
+          slots: "48 Squads",
+          date: "Schedule TBA",
+          rules: "4 Main Players + 1 Optional Sub. All members must be linked via Divine ID in Squad Hub."
+        },
+        {
+          id: "T-02",
+          title: "DIVINE CUP — SEASON 2",
+          game: "Free Fire MAX • Championship",
+          status: "TBA",
+          prizePool: "₹15,000",
+          entryFee: "Invite / Open Qualifiers",
+          slots: "96 Squads",
+          date: "Coming Soon",
+          rules: "Official points matrix. Live casted by Caster Dragon on @DIVINE_ESPORTSff."
+        }
+      ],
+      MATCH_LOBBIES: [
+        {
+          id: "LOBBY-A",
+          channelName: "group-a-lobby",
+          groupLabel: "Group A",
+          map: "Bermuda / Purgatory",
+          matchTime: "8:00 PM IST",
+          status: "STANDBY",
+          roomId: "84920144",
+          roomPass: "DVN88",
+          announcement: "Join room 10 mins before match start. Screenshot results after Booyah.",
+          assignedTeamIds: ["TEAM-101"]
+        },
+        {
+          id: "LOBBY-B",
+          channelName: "group-b-lobby",
+          groupLabel: "Group B",
+          map: "Kalahari / Nexterra",
+          matchTime: "9:00 PM IST",
+          status: "LOCKED",
+          roomId: "99201455",
+          roomPass: "DVN99",
+          announcement: "IDP drops 15 mins prior to lobby start.",
+          assignedTeamIds: []
+        }
+      ],
+      POINTS_TABLE: [
+        { rank: 1, teamName: "DIVINE ELITE", group: "Group A", matches: 4, posPts: 32, killPts: 28, totalPts: 60 },
+        { rank: 2, teamName: "APEX PREDATORS", group: "Group A", matches: 4, posPts: 24, killPts: 22, totalPts: 46 },
+        { rank: 3, teamName: "SHADOW SYNDICATE", group: "Group A", matches: 4, posPts: 18, killPts: 19, totalPts: 37 }
+      ],
+      SPONSORSHIP: {
+        headline: "PARTNER WITH DIVINE ESPORTS",
+        subtext: "Collaborate with our tournament ecosystem, live broadcasts, and competitive community — or apply for roster/creator backing.",
+        tiers: [
+          { name: "Title Sponsor", perks: "Tournament naming rights, live stream overlays, caster shoutouts & Discord spotlight." },
+          { name: "Prize Pool Partner", perks: "Co-branded finals, custom banners, social media & YouTube feature." },
+          { name: "Community & Gear Partner", perks: "Giveaway integrations, server perks & event announcements." }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // INITIAL STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "divine_esports_state_v1";
+
+    function getDefaultState() {
+      return {
+        config: JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)),
+        users: [
+          { id: "DE-1001", ign: "Dragon", pin: "1111", role: "OWNER", teamId: "TEAM-101" },
+          { id: "DE-1002", ign: "Gary", pin: "2222", role: "OWNER", teamId: "TEAM-101" },
+          { id: "DE-1003", ign: "ViperFF", pin: "3333", role: "PLAYER", teamId: null }
+        ],
+        teams: [
+          {
+            id: "TEAM-101",
+            name: "DIVINE ELITE",
+            tag: "DVN",
+            captainId: "DE-1001",
+            members: ["DE-1001", "DE-1002"]
+          }
+        ],
+        registrations: [],
+        sponsorships: []
+      };
+    }
+
+    let appState = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...getDefaultState(), ...JSON.parse(saved) };
+      } catch (e) {}
+      return getDefaultState();
+    })();
+
+    let session = (() => {
+      try {
+        const s = sessionStorage.getItem("divine_session");
+        return s ? JSON.parse(s) : { userId: null, adminUnlocked: false, welcomeDismissed: false };
+      } catch (e) {
+        return { userId: null, adminUnlocked: false, welcomeDismissed: false };
+      }
+    })();
+
+    let uiState = {
+      activeTab: "home",
+      authModalOpen: false,
+      authMode: "signin",
+      adminCodeModalOpen: false,
+      adminSubTab: "lobbies",
+      selectedLobbyId: "LOBBY-A",
+      toast: null
+    };
+
+    function saveSession() {
+      sessionStorage.setItem("divine_session", JSON.stringify(session));
+    }
+
+    function persistState(pushToCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (pushToCloud && window.cloudSaveState) {
+        window.cloudSaveState(appState);
+      }
+      render();
+    }
+
+    window.getFullStateForCloud = () => appState;
+    window.applyRemoteCloudState = (remote) => {
+      if (!remote || !remote.config) return;
+      appState = { ...getDefaultState(), ...remote };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      render();
+    };
+
+    function showToast(msg, type = "gold") {
+      uiState.toast = { msg, type };
+      render();
+      setTimeout(() => {
+        uiState.toast = null;
+        render();
+      }, 3200);
+    }
+
+    function getCurrentUser() {
+      if (!session.userId) return null;
+      return appState.users.find(u => u.id === session.userId) || null;
+    }
+
+    function isOwner(user) {
+      if (session.adminUnlocked) return true;
+      if (!user) return false;
+      return user.role === "OWNER";
+    }
+
+    function isStaffOrOwner(user) {
+      if (isOwner(user)) return true;
+      if (!user) return false;
+      return user.role === "STAFF";
+    }
+
+    // =========================================================================
+    // AUTH & ROLE ACTIONS
+    // =========================================================================
+    function handleSignUp(e) {
+      e.preventDefault();
+      const ign = e.target.ign.value.trim();
+      const pin = e.target.pin.value.trim();
+      if (!ign || !/^\d{4}$/.test(pin)) {
+        return showToast("Enter a valid IGN and 4-digit numeric PIN.", "red");
+      }
+      if (appState.users.some(u => u.ign.toLowerCase() === ign.toLowerCase())) {
+        return showToast("This In-Game Name (IGN) is already registered!", "red");
+      }
+      const nextNum = 1001 + appState.users.length;
+      const newId = `DE-${nextNum}`; const autoOwner = appState.config.ACCESS_CONTROL.autoGrantOwnerOnLogin \vert{}\vert{} appState.config.ACCESS_CONTROL.ownerIgns.some(x => x.toLowerCase() === ign.toLowerCase());  const newUser = { id: newId, ign, pin, role: autoOwner ? "OWNER" : "PLAYER", teamId: null }; appState.users.push(newUser); session.userId = newId; session.welcomeDismissed = true; if (autoOwner) session.adminUnlocked = true; saveSession(); uiState.authModalOpen = false; persistState(true); showToast(`Welcome ${ign}! Your Divine ID is ${newId}`);
+    }
+
+    function handleSignIn(e) {
+      e.preventDefault();
+      const identifier = e.target.identifier.value.trim().toLowerCase();
+      const pin = e.target.pin.value.trim();
+      const user = appState.users.find(
+        u => (u.id.toLowerCase() === identifier || u.ign.toLowerCase() === identifier) && u.pin === pin
+      );
+      if (!user) {
+        return showToast("Invalid Divine ID / IGN or PIN.", "red");
+      }
+      if (appState.config.ACCESS_CONTROL.autoGrantOwnerOnLogin) {
+        user.role = "OWNER";
+        session.adminUnlocked = true;
+      }
+      session.userId = user.id;
+      session.welcomeDismissed = true;
+      saveSession();
+      uiState.authModalOpen = false;
+      persistState(true);
+      showToast(`Signed in as ${user.ign} • ${user.id}`); }  function logoutUser() { session.userId = null; session.adminUnlocked = false; saveSession(); render(); showToast("Signed out."); }  function unlockAdminWithCode(e) { e.preventDefault(); const code = e.target.accessCode.value.trim(); const expected = appState.config.ACCESS_CONTROL.adminPanelAccessCode; if (code.toLowerCase() === expected.toLowerCase()) { session.adminUnlocked = true; saveSession(); uiState.adminCodeModalOpen = false; uiState.activeTab = "admin"; render(); showToast("Admin Panel Unlocked!"); } else { showToast("Invalid Admin Access Code.", "red"); } }  // ========================================================================= // TEAM / SQUAD & TOURNAMENT ACTIONS // ========================================================================= function createTeam(e) { e.preventDefault(); const user = getCurrentUser(); if (!user) return (uiState.authModalOpen = true, render()); const name = e.target.teamName.value.trim().toUpperCase(); const tag = e.target.teamTag.value.trim().toUpperCase(); if (!name \vert{}\vert{} !tag) return showToast("Enter Team Name & Tag.", "red");  const teamId = "TEAM-" + Math.floor(100 + Math.random() * 900); appState.teams.push({ id: teamId, name, tag, captainId: user.id, members: [user.id] }); user.teamId = teamId; persistState(true); showToast(`Squad ${name} created! Invite Code: ${teamId}`);
+    }
+
+    function joinTeam(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return (uiState.authModalOpen = true, render());
+      const code = e.target.inviteCode.value.trim().toUpperCase();
+      const team = appState.teams.find(t => t.id === code);
+      if (!team) return showToast("Team Invite Code not found.", "red");
+      if (team.members.length >= 5) return showToast("Squad is already full (Max 5).", "red");
+      if (!team.members.includes(user.id)) team.members.push(user.id);
+      user.teamId = team.id;
+      persistState(true);
+      showToast(`Joined ${team.name}!`); }  function leaveOrKickMember(teamId, memberId) { const team = appState.teams.find(t => t.id === teamId); const member = appState.users.find(u => u.id === memberId); if (!team) return; team.members = team.members.filter(id => id !== memberId); if (member) member.teamId = null; if (team.members.length === 0) { appState.teams = appState.teams.filter(t => t.id !== teamId); } else if (team.captainId === memberId) { team.captainId = team.members[0]; } persistState(true); showToast("Squad updated."); }  function registerSquadForTournament(tournamentId) { const user = getCurrentUser(); if (!user) return (uiState.authModalOpen = true, render()); const team = appState.teams.find(t => t.id === user.teamId); if (!team) { uiState.activeTab = "squad"; render(); return showToast("Create or join a Squad first!", "red"); } const exists = appState.registrations.some(r => r.tournamentId === tournamentId && r.teamId === team.id); if (exists) return showToast("Your squad is already registered for this event!"); appState.registrations.push({ id: "REG-" + Date.now().toString().slice(-5), tournamentId, teamId: team.id, teamName: team.name, captainId: team.captainId, members: [...team.members], status: "VERIFIED", registeredAt: new Date().toLocaleDateString() }); persistState(true); showToast(`${team.name} registered successfully!`);
+    }
+
+    function submitSponsorship(e, mode) {
+      e.preventDefault();
+      const form = e.target;
+      appState.sponsorships.unshift({
+        id: "SP-" + Date.now().toString().slice(-4),
+        mode,
+        name: form.orgName.value.trim(),
+        contact: form.contact.value.trim(),
+        details: form.details.value.trim(),
+        date: new Date().toLocaleDateString()
+      });
+      form.reset();
+      persistState(true);
+      showToast("Sponsorship inquiry submitted to Divine Leadership!");
+    }
+
+    // =========================================================================
+    // SVG CREST LOGO (WINGS + CROWN + CIRCUITS)
+    // =========================================================================
+    function renderLogo(size = 42) {
+      if (appState.config.BRAND.logoUrl) {
+        return `<img src="${appState.config.BRAND.logoUrl}" alt="Divine Esports" style="width:${size}px;height:${size}px" class="object-contain rounded-lg border border-amber-500/40" />`;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F5D061"/>
+              <stop offset="55%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#8A6D1B"/>
+            </linearGradient>
+          </defs>
+          <polygon points="50,6 90,28 82,78 50,95 18,78 10,28" fill="#0B0C10" stroke="url(#goldGrad)" stroke-width="3.5"/>
+          <path d="M32 30 L40 20 L50 28 L60 20 L68 30 Z" fill="url(#goldGrad)"/>
+          <path d="M16 44 C26 42, 34 48, 38 58 C28 56, 20 52, 16 44 Z" fill="url(#goldGrad)"/>
+          <path d="M84 44 C74 42, 66 48, 62 58 C72 56, 80 52, 84 44 Z" fill="url(#goldGrad)"/>
+          <path d="M38 36 H54 C63 36 68 42 68 52 C68 62 63 68 54 68 H38 Z M46 43 V61 H53 C58 61 60 57 60 52 C60 47 58 43 53 43 Z" fill="url(#goldGrad)"/>
+          <circle cx="50" cy="80" r="2.5" fill="#F5D061"/>
+          <path d="M50 68 V78 M36 74 H46 M54 74 H64" stroke="#D4AF37" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDER ENGINE
+    // =========================================================================
+    function render() {
+      const user = getCurrentUser();
+      const ownerAccess = isOwner(user);
+      const staffAccess = isStaffOrOwner(user);
+      const userTeam = user ? appState.teams.find(t => t.id === user.teamId) : null;
+      const cfg = appState.config;
+
+      const navItems = [
+        { id: "home", label: "Home" },
+        { id: "squad", label: "Squad Hub" },
+        { id: "tournaments", label: "Tournaments" },
+        { id: "lobbies", label: "Match Lobbies (IDP)" },
+        { id: "points", label: "Points Table" },
+        { id: "sponsor", label: "Sponsorship" }
+      ];
+
+      document.getElementById("app").innerHTML = `
+        <!-- TOAST -->
+        ${uiState.toast ? `
+          <div class="fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl border ${uiState.toast.type === 'red' ? 'bg-red-950/95 border-red-500 text-red-200' : 'bg-zinc-950/95 border-amber-400 text-amber-200'} shadow-2xl font-medium text-sm">
+            ${uiState.toast.msg}
+          </div>
+        ` : ''}
+
+        <!-- WELCOME FLASH MODAL -->
+        ${(cfg.WELCOME_MODAL.enabled && !session.welcomeDismissed && !user) ? `
+          <div class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="obsidian-card max-w-lg w-full rounded-2xl p-7 text-center relative border-amber-400/50">
+              <div class="flex justify-center mb-4">${renderLogo(76)}</div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-3">
+                ${cfg.WELCOME_MODAL.badge}
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-black gold-gradient-text mb-2">${cfg.WELCOME_MODAL.title}</h2>
+              <p class="text-xs tracking-[0.25em] text-amber-400/80 uppercase mb-4">${cfg.BRAND.taglineTop}</p>
+              <p class="text-gray-300 text-sm leading-relaxed mb-6">${cfg.WELCOME_MODAL.subtitle}</p>
+              <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <button onclick="uiState.authMode='signup'; uiState.authModalOpen=true; session.welcomeDismissed=true; saveSession(); render();" class="gold-btn py-3 px-4 rounded-xl text-sm uppercase tracking-wider">
+                  Create Divine ID
+                </button>
+                <button onclick="uiState.authMode='signin'; uiState.authModalOpen=true; session.welcomeDismissed=true; saveSession(); render();" class="py-3 px-4 rounded-xl text-sm font-semibold border border-amber-500/40 text-amber-300 hover:bg-amber-500/10">
+                  Sign In (ID / IGN)
+                </button>
+              </div>
+              <button onclick="session.welcomeDismissed=true; saveSession(); render();" class="text-xs text-gray-400 hover:text-amber-300 underline">
+                Continue as Guest
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- AUTH MODAL (DUAL LOGIN: DIVINE ID OR IGN) -->
+        ${uiState.authModalOpen ? `
+          <div class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="obsidian-card max-w-md w-full rounded-2xl p-6 relative">
+              <button onclick="uiState.authModalOpen=false; render();" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl">×</button>
+              <div class="flex items-center gap-3 mb-5">
+                ${renderLogo(44)}
+                <div>
+                  <h3 class="font-display text-lg font-bold gold-gradient-text">${uiState.authMode === 'signin' ? 'SERVER SIGN IN' : 'CREATE DIVINE ID'}</h3>
+                  <p class="text-xs text-gray-400">Step 1: Enter Divine Esports Platform</p>
+                </div>
+              </div>
+
+              <div class="flex rounded-xl bg-black/60 p-1 border border-amber-500/20 mb-5">
+                <button onclick="uiState.authMode='signin'; render();" class="flex-1 py-2 text-xs font-bold rounded-lg ${uiState.authMode === 'signin' ? 'gold-btn' : 'text-gray-400'}">SIGN IN</button>
+                <button onclick="uiState.authMode='signup'; render();" class="flex-1 py-2 text-xs font-bold rounded-lg ${uiState.authMode === 'signup' ? 'gold-btn' : 'text-gray-400'}">NEW DIVINE ID</button>
+              </div>
+
+              ${uiState.authMode === 'signin' ? `
+                <form onsubmit="handleSignIn(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-amber-300 mb-1">Divine ID (e.g. DE-1001) OR In-Game Name (IGN)</label>
+                    <input name="identifier" required placeholder="DE-1001 or Dragon" class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-amber-500/30 text-sm focus:outline-none focus:border-amber-400" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-amber-300 mb-1">4-Digit PIN</label>
+                    <input name="pin" type="password" maxlength="4" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-amber-500/30 text-sm focus:outline-none focus:border-amber-400" />
+                  </div>
+                  <button type="submit" class="w-full gold-btn py-3 rounded-xl text-sm uppercase tracking-wider">Enter Server</button>
+                </form>
+                <div class="mt-4 pt-3 border-t border-white/10 text-xs text-gray-400">
+                  <span class="text-amber-400 font-semibold">Registered Accounts:</span>
+                  <div class="flex flex-wrap gap-1.5 mt-1.5">
+                    ${appState.users.slice(0, 4).map(u => `
+                      <span class="px-2 py-1 rounded bg-white/5 border border-white/10 text-[11px]">${u.ign} • <strong class="text-amber-300">${u.id}</strong> (PIN: ${u.pin})</span>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : `
+                <form onsubmit="handleSignUp(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-amber-300 mb-1">Your In-Game Name (IGN)</label>
+                    <input name="ign" required placeholder="e.g. DragonFF" class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-amber-500/30 text-sm focus:outline-none focus:border-amber-400" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-amber-300 mb-1">Create 4-Digit Security PIN</label>
+                    <input name="pin" maxlength="4" pattern="\\d{4}" required placeholder="e.g. 2580" class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-amber-500/30 text-sm focus:outline-none focus:border-amber-400" />
+                  </div>
+                  <button type="submit" class="w-full gold-btn py-3 rounded-xl text-sm uppercase tracking-wider">Generate Divine ID & Enter</button>
+                </form>
+              `}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- ADMIN ACCESS CODE MODAL -->
+        ${uiState.adminCodeModalOpen ? `
+          <div class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="obsidian-card max-w-sm w-full rounded-2xl p-6 relative">
+              <button onclick="uiState.adminCodeModalOpen=false; render();" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl">×</button>
+              <h3 class="font-display text-lg font-bold gold-gradient-text mb-1">OWNER ADMIN ACCESS</h3>
+              <p class="text-xs text-gray-400 mb-4">Enter the Master Access Code defined in SITE_CONFIG.</p>
+              <form onsubmit="unlockAdminWithCode(event)" class="space-y-3">
+                <input name="accessCode" type="password" required placeholder="Enter Access Code" class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-amber-500/30 text-sm focus:outline-none focus:border-amber-400" />
+                <button type="submit" class="w-full gold-btn py-2.5 rounded-xl text-sm">Unlock Admin Panel</button>
+              </form>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- TOP NAVBAR -->
+        <header class="sticky top-0 z-40 bg-[#070709]/95 backdrop-blur-md border-b border-amber-500/20">
+          <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div onclick="uiState.activeTab='home'; render();" class="flex items-center gap-3 cursor-pointer">
+              ${renderLogo(42)}
+              <div>
+                <div class="font-display font-black text-base sm:text-lg tracking-wider gold-gradient-text leading-none">${cfg.BRAND.name}</div>
+                <div class
