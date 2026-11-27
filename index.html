@@ -220,3 +220,976 @@
       padding: 16px;
     }
     .channel-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #a1a1aa;
+      border: 1px solid transparent;
+    }
+    .channel-item.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: #f6d365;
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+    .idp-box {
+      background: #060608;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .idp-val {
+      font-family: monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f6d365;
+      margin-top: 4px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
+    th { color: #f6d365; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      max-width: 460px;
+      width: 100%;
+      background: linear-gradient(180deg, #151722 0%, #0b0c10 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 20px;
+      padding: 24px;
+      position: relative;
+    }
+    footer {
+      border-top: 1px solid var(--border-gold);
+      background: #070709;
+      padding: 16px 18px;
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="modalHost"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand-box" onclick="activeTab='home'; render();">
+        <div id="headerLogo"></div>
+        <div>
+          <div class="font-display gold-text" style="font-size:19px;font-weight:900;letter-spacing:1.2px;" id="hdrTitle">DIVINE ESPORTS</div>
+          <div style="font-size:10px;letter-spacing:2px;color:#d4af37;" id="hdrSub">BELIEVE • FOCUS • CONQUER</div>
+        </div>
+      </div>
+      <div id="headerActions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="nav-bar" id="navBar"></div>
+  </header>
+
+  <main id="mainView"></main>
+
+  <footer>
+    <div class="footer-inner">
+      <div id="footerLeft"></div>
+      <div id="cloudPill" class="badge">Connecting Cloud...</div>
+    </div>
+  </footer>
+
+  <script>
+    var DEFAULT_CONFIG = {
+      BRAND: {
+        name: "DIVINE ESPORTS",
+        taglineTop: "BELIEVE • FOCUS • CONQUER",
+        taglineBottom: "VICTORY AWAITS • UNITE AND OVERCOME",
+        logoUrl: "",
+        youtubeUrl: "https://youtube.com/@DIVINE_ESPORTSff",
+        discordUrl: "https://discord.gg/",
+        instagramUrl: "https://instagram.com/",
+        liveStatus: "LIVE CAST ON @DIVINE_ESPORTSff",
+        streamNote: "Catch official scrims, tournament finals, and match breakdowns live with Caster Dragon."
+      },
+      LEADERSHIP: {
+        founder: "Dragon",
+        owner: "Gary",
+        caster: "Dragon",
+        rosterSummary: "Divine Main Roster • Dragon, Gary & Verified Competitive Squads",
+        bio: "Premier esports organization hosting Free Fire MAX scrims, tournaments, and championship leagues with verified squad & IDP security."
+      },
+      ACCESS_CONTROL: {
+        adminCode: "DIVINE-OWNER-2026",
+        autoGrantOwner: true
+      },
+      WELCOME_MODAL: {
+        enabled: true,
+        title: "WELCOME TO DIVINE ESPORTS",
+        subtitle: "Create your Divine ID, manage your squad in My Team, join tournaments, and access private Match Lobbies."
+      },
+      TOURNAMENTS: [
+        {
+          id: "T-01",
+          title: "DIVINE WEEKLY SHOWDOWN",
+          game: "Free Fire MAX • Battle Royale",
+          status: "UPCOMING",
+          prizePool: "₹5,000",
+          entryFee: "FREE",
+          slots: "48 Squads",
+          rules: "4 Main Players + 1 Sub. Squad members must be linked in My Team before registering."
+        },
+        {
+          id: "T-02",
+          title: "DIVINE CUP — SEASON 2",
+          game: "Free Fire MAX • Championship",
+          status: "TBA",
+          prizePool: "₹15,000",
+          entryFee: "Open / Invite",
+          slots: "96 Squads",
+          rules: "Official points table system. Casted live by Caster Dragon."
+        }
+      ],
+      MATCH_LOBBIES: [
+        {
+          id: "L-A",
+          channel: "group-a-lobby",
+          group: "Group A",
+          map: "Bermuda / Purgatory",
+          time: "8:00 PM IST",
+          status: "STANDBY",
+          roomId: "84920144",
+          pass: "DVN88",
+          note: "Join lobby 10 minutes before match start.",
+          allowedTeams: ["TEAM-101"]
+        },
+        {
+          id: "L-B",
+          channel: "group-b-lobby",
+          group: "Group B",
+          map: "Kalahari / Nexterra",
+          time: "9:00 PM IST",
+          status: "LOCKED",
+          roomId: "99201455",
+          pass: "DVN99",
+          note: "IDP unlocks 15 minutes before lobby starts.",
+          allowedTeams: []
+        }
+      ],
+      POINTS_TABLE: [
+        { rank: 1, team: "DIVINE ELITE", group: "Group A", matches: 4, placePts: 32, killPts: 28, total: 60 },
+        { rank: 2, team: "APEX PREDATORS", group: "Group A", matches: 4, placePts: 24, killPts: 22, total: 46 },
+        { rank: 3, team: "SHADOW SYNDICATE", group: "Group A", matches: 4, placePts: 18, killPts: 19, total: 37 }
+      ],
+      SPONSORSHIP: {
+        sectionTitle: "SPONSORSHIP HUB",
+        sectionSubtitle: "Provide partnership support to Divine Esports or request roster/creator sponsorship.",
+        giveTitle: "Partner & Sponsor Divine Esports",
+        giveDesc: "Sponsor scrims, prize pools, custom overlays, or official broadcasts.",
+        givePerks: "Title Partner, Prize Pool Partner, and Community & Creator Partner tiers available.",
+        takeTitle: "Apply for Roster or Creator Sponsorship",
+        takeDesc: "Submit your squad details, stats, or creator profile for sponsorship review.",
+        takeReqs: "Active Divine ID (DE-XXXX), squad/channel details, and revenue/sponsorship-split terms."
+      }
+    };
+
+    var STORAGE_KEY = "divine_esports_visual_v6";
+
+    function freshState() {
+      return {
+        config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+        users: [
+          { id: "DE-1001", ign: "Dragon", pin: "1111", role: "OWNER", teamId: "TEAM-101" },
+          { id: "DE-1002", ign: "Gary", pin: "2222", role: "OWNER", teamId: "TEAM-101" },
+          { id: "DE-1003", ign: "ViperFF", pin: "3333", role: "PLAYER", teamId: null }
+        ],
+        teams: [
+          { id: "TEAM-101", name: "DIVINE ELITE", tag: "DVN", captainId: "DE-1001", members: ["DE-1001", "DE-1002"] }
+        ],
+        registrations: [],
+        sponsorships: []
+      };
+    }
+
+    var state = null;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch (e) {}
+    if (!state || !state.config || !state.users) state = freshState();
+    // Ensure config keys exist if loaded from older object
+    state.config.BRAND = Object.assign({}, DEFAULT_CONFIG.BRAND, state.config.BRAND || {});
+    state.config.LEADERSHIP = Object.assign({}, DEFAULT_CONFIG.LEADERSHIP, state.config.LEADERSHIP || {});
+    state.config.ACCESS_CONTROL = Object.assign({}, DEFAULT_CONFIG.ACCESS_CONTROL, state.config.ACCESS_CONTROL || {});
+    state.config.WELCOME_MODAL = Object.assign({}, DEFAULT_CONFIG.WELCOME_MODAL, state.config.WELCOME_MODAL || {});
+    state.config.SPONSORSHIP = Object.assign({}, DEFAULT_CONFIG.SPONSORSHIP, state.config.SPONSORSHIP || {});
+    if (!Array.isArray(state.config.TOURNAMENTS)) state.config.TOURNAMENTS = DEFAULT_CONFIG.TOURNAMENTS.slice();
+    if (!Array.isArray(state.config.MATCH_LOBBIES)) state.config.MATCH_LOBBIES = DEFAULT_CONFIG.MATCH_LOBBIES.slice();
+    if (!Array.isArray(state.config.POINTS_TABLE)) state.config.POINTS_TABLE = DEFAULT_CONFIG.POINTS_TABLE.slice();
+
+    var currentUserId = null;
+    var adminUnlocked = false;
+    var welcomeClosed = false;
+    try {
+      currentUserId = sessionStorage.getItem("dvn_v6_uid") || null;
+      adminUnlocked = sessionStorage.getItem("dvn_v6_adm") === "1";
+      welcomeClosed = sessionStorage.getItem("dvn_v6_wlc") === "1";
+    } catch (e) {}
+
+    var activeTab = "home";
+    var selectedLobbyId = "L-A";
+    var adminTab = "brand";
+    var modalType = null;
+    var authTab = "signin";
+    var cloudStatusText = "Cloud: Connecting...";
+
+    function saveSession() {
+      try {
+        if (currentUserId) sessionStorage.setItem("dvn_v6_uid", currentUserId);
+        else sessionStorage.removeItem("dvn_v6_uid");
+        sessionStorage.setItem("dvn_v6_adm", adminUnlocked ? "1" : "0");
+        sessionStorage.setItem("dvn_v6_wlc", welcomeClosed ? "1" : "0");
+      } catch (e) {}
+    }
+
+    function saveState(syncCloud) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (syncCloud && typeof window.pushCloudState === "function") {
+        window.pushCloudState(state);
+      }
+      render();
+    }
+
+    window.applyCloudState = function(remote) {
+      if (remote && remote.config && remote.users) {
+        state = remote;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        cloudStatusText = "🟢 Firebase Live (divine-esportsff)";
+        render();
+      }
+    };
+
+    window.updateCloudLabel = function(txt) {
+      cloudStatusText = txt;
+      var el = document.getElementById("cloudPill");
+      if (el) el.textContent = txt;
+    };
+
+    function getUser() {
+      if (!currentUserId) return null;
+      for (var i = 0; i < state.users.length; i++) {
+        if (state.users[i].id === currentUserId) return state.users[i];
+      }
+      return null;
+    }
+
+    function getTeam(teamId) {
+      if (!teamId) return null;
+      for (var i = 0; i < state.teams.length; i++) {
+        if (state.teams[i].id === teamId) return state.teams[i];
+      }
+      return null;
+    }
+
+    function isOwner(u) {
+      if (adminUnlocked) return true;
+      return Boolean(u && u.role === "OWNER");
+    }
+
+    function isStaffOrOwner(u) {
+      if (isOwner(u)) return true;
+      return Boolean(u && u.role === "STAFF");
+    }
+
+    function crestSvg(size) {
+      if (state.config.BRAND.logoUrl) {
+        return '<img src="' + state.config.BRAND.logoUrl + '" style="width:' + size + 'px;height:' + size + 'px;border-radius:12px;border:1px solid #d4af37;object-fit:contain;" />';
+      }
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="gGold" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">' +
+        '<stop offset="0%" stop-color="#F6D365"/><stop offset="55%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#8C6A18"/>' +
+        '</linearGradient></defs>' +
+        '<polygon points="50,5 91,27 83,78 50,95 17,78 9,27" fill="#0B0C10" stroke="url(#gGold)" stroke-width="3.5"/>' +
+        '<path d="M32 29 L40 19 L50 27 L60 19 L68 29 Z" fill="url(#gGold)"/>' +
+        '<path d="M15 43 C26 41, 34 47, 38 58 C27 56, 19 51, 15 43 Z" fill="url(#gGold)"/>' +
+        '<path d="M85 43 C74 41, 66 47, 62 58 C73 56, 81 51, 85 43 Z" fill="url(#gGold)"/>' +
+        '<path d="M38 35 H54 C63 35 68 41 68 51 C68 61 63 67 54 67 H38 Z M46 42 V60 H53 C58 60 60 56 60 51 C60 46 58 42 53 42 Z" fill="url(#gGold)"/>' +
+        '<circle cx="50" cy="80" r="2.8" fill="#F6D365"/>' +
+        '<path d="M50 67 V77 M35 74 H45 M55 74 H65" stroke="#D4AF37" stroke-width="2"/>' +
+        '</svg>';
+    }
+
+    // AUTH
+    function submitSignIn() {
+      var key = document.getElementById("inKey").value.trim().toLowerCase();
+      var pin = document.getElementById("inPin").value.trim();
+      var found = null;
+      for (var i = 0; i < state.users.length; i++) {
+        var u = state.users[i];
+        if ((u.id.toLowerCase() === key || u.ign.toLowerCase() === key) && u.pin === pin) { found = u; break; }
+      }
+      if (!found) { alert("Invalid Divine ID / IGN or PIN."); return; }
+      if (state.config.ACCESS_CONTROL.autoGrantOwner) { found.role = "OWNER"; adminUnlocked = true; }
+      currentUserId = found.id;
+      welcomeClosed = true;
+      modalType = null;
+      saveSession();
+      saveState(true);
+    }
+
+    function submitSignUp() {
+      var ign = document.getElementById("upIgn").value.trim();
+      var pin = document.getElementById("upPin").value.trim();
+      if (!ign || !/^\d{4}$/.test(pin)) { alert("Enter IGN and 4-digit PIN."); return; }
+      for (var i = 0; i < state.users.length; i++) {
+        if (state.users[i].ign.toLowerCase() === ign.toLowerCase()) { alert("IGN already exists!"); return; }
+      }
+      var newId = "DE-" + (1001 + state.users.length);
+      var auto = Boolean(state.config.ACCESS_CONTROL.autoGrantOwner);
+      state.users.push({ id: newId, ign: ign, pin: pin, role: auto ? "OWNER" : "PLAYER", teamId: null });
+      currentUserId = newId;
+      if (auto) adminUnlocked = true;
+      welcomeClosed = true;
+      modalType = null;
+      saveSession();
+      saveState(true);
+      alert("Created! Divine ID: " + newId);
+    }
+
+    function signOut() {
+      currentUserId = null;
+      adminUnlocked = false;
+      saveSession();
+      render();
+    }
+
+    function checkAdminCode() {
+      var code = document.getElementById("admCodeBox").value.trim();
+      if (code.toLowerCase() === String(state.config.ACCESS_CONTROL.adminCode).toLowerCase()) {
+        adminUnlocked = true;
+        modalType = null;
+        activeTab = "admin";
+        saveSession();
+        render();
+      } else {
+        alert("Wrong Admin Access Code.");
+      }
+    }
+
+    // TEAM & TOURNAMENT
+    function doCreateTeam() {
+      var u = getUser();
+      if (!u) { modalType = "auth"; render(); return; }
+      var name = document.getElementById("tName").value.trim().toUpperCase();
+      var tag = document.getElementById("tTag").value.trim().toUpperCase();
+      if (!name || !tag) { alert("Enter Team Name and Tag."); return; }
+      var id = "TEAM-" + Math.floor(100 + Math.random() * 900);
+      state.teams.push({ id: id, name: name, tag: tag, captainId: u.id, members: [u.id] });
+      u.teamId = id;
+      saveState(true);
+    }
+
+    function doJoinTeam() {
+      var u = getUser();
+      if (!u) { modalType = "auth"; render(); return; }
+      var code = document.getElementById("tCode").value.trim().toUpperCase();
+      var team = getTeam(code);
+      if (!team) { alert("Invite Code not found."); return; }
+      if (team.members.indexOf(u.id) === -1) team.members.push(u.id);
+      u.teamId = team.id;
+      saveState(true);
+    }
+
+    function removeMember(teamId, memberId) {
+      var team = getTeam(teamId);
+      if (!team) return;
+      team.members = team.members.filter(function(x) { return x !== memberId; });
+      for (var i = 0; i < state.users.length; i++) {
+        if (state.users[i].id === memberId) state.users[i].teamId = null;
+      }
+      if (team.members.length === 0) state.teams = state.teams.filter(function(t) { return t.id !== teamId; });
+      else if (team.captainId === memberId) team.captainId = team.members[0];
+      saveState(true);
+    }
+
+    function doRegTournament(tId) {
+      var u = getUser();
+      if (!u) { modalType = "auth"; render(); return; }
+      var team = getTeam(u.teamId);
+      if (!team) { activeTab = "team"; render(); alert("Create or join a team in My Team first!"); return; }
+      for (var i = 0; i < state.registrations.length; i++) {
+        if (state.registrations[i].tournamentId === tId && state.registrations[i].teamId === team.id) {
+          alert("Squad already registered!"); return;
+        }
+      }
+      state.registrations.push({ tournamentId: tId, teamId: team.id, teamName: team.name, members: team.members.slice() });
+      saveState(true);
+      alert(team.name + " registered!");
+    }
+
+    // VISUAL FORM SAVE HANDLERS (NO JSON TYPING NEEDED)
+    function saveBrandForm() {
+      var b = state.config.BRAND;
+      b.name = document.getElementById("f_b_name").value.trim() || b.name;
+      b.taglineTop = document.getElementById("f_b_tag1").value.trim();
+      b.taglineBottom = document.getElementById("f_b_tag2").value.trim();
+      b.logoUrl = document.getElementById("f_b_logo").value.trim();
+      b.youtubeUrl = document.getElementById("f_b_yt").value.trim();
+      b.discordUrl = document.getElementById("f_b_dc").value.trim();
+      b.instagramUrl = document.getElementById("f_b_ig").value.trim();
+      b.liveStatus = document.getElementById("f_b_live").value.trim();
+      b.streamNote = document.getElementById("f_b_snote").value.trim();
+      saveState(true);
+      alert("Brand & Media saved live!");
+    }
+
+    function saveLeadershipForm() {
+      var l = state.config.LEADERSHIP;
+      l.founder = document.getElementById("f_l_founder").value.trim();
+      l.owner = document.getElementById("f_l_owner").value.trim();
+      l.caster = document.getElementById("f_l_caster").value.trim();
+      l.rosterSummary = document.getElementById("f_l_roster").value.trim();
+      l.bio = document.getElementById("f_l_bio").value.trim();
+      state.config.ACCESS_CONTROL.adminCode = document.getElementById("f_a_code").value.trim() || state.config.ACCESS_CONTROL.adminCode;
+      state.config.ACCESS_CONTROL.autoGrantOwner = document.getElementById("f_a_auto").value === "true";
+      saveState(true);
+      alert("Leadership & Access saved live!");
+    }
+
+    function saveTournamentsForm() {
+      var list = state.config.TOURNAMENTS;
+      for (var i = 0; i < list.length; i++) {
+        list[i].title = document.getElementById("ft_title_" + i).value.trim();
+        list[i].game = document.getElementById("ft_game_" + i).value.trim();
+        list[i].status = document.getElementById("ft_status_" + i).value.trim();
+        list[i].prizePool = document.getElementById("ft_prize_" + i).value.trim();
+        list[i].slots = document.getElementById("ft_slots_" + i).value.trim();
+        list[i].rules = document.getElementById("ft_rules_" + i).value.trim();
+      }
+      saveState(true);
+      alert("Tournaments updated live!");
+    }
+
+    function addTournamentItem() {
+      var n = state.config.TOURNAMENTS.length + 1;
+      state.config.TOURNAMENTS.push({
+        id: "T-0" + n,
+        title: "NEW DIVINE TOURNAMENT " + n,
+        game: "Free Fire MAX",
+        status: "UPCOMING",
+        prizePool: "₹5,000",
+        entryFee: "FREE",
+        slots: "48 Squads",
+        rules: "Official Divine Esports rules apply."
+      });
+      saveState(true);
+    }
+
+    function saveLobbiesForm() {
+      var list = state.config.MATCH_LOBBIES;
+      for (var i = 0; i < list.length; i++) {
+        list[i].channel = document.getElementById("fl_ch_" + i).value.trim();
+        list[i].group = document.getElementById("fl_grp_" + i).value.trim();
+        list[i].map = document.getElementById("fl_map_" + i).value.trim();
+        list[i].time = document.getElementById("fl_time_" + i).value.trim();
+        list[i].status = document.getElementById("fl_st_" + i).value.trim();
+        list[i].roomId = document.getElementById("fl_rid_" + i).value.trim();
+        list[i].pass = document.getElementById("fl_pw_" + i).value.trim();
+        list[i].note = document.getElementById("fl_note_" + i).value.trim();
+        list[i].allowedTeams = document.getElementById("fl_tm_" + i).value
+          .split(",").map(function(s) { return s.trim().toUpperCase(); }).filter(Boolean);
+      }
+      saveState(true);
+      alert("Match Lobbies & IDP saved live!");
+    }
+
+    function savePointsForm() {
+      var list = state.config.POINTS_TABLE;
+      for (var i = 0; i < list.length; i++) {
+        list[i].rank = Number(document.getElementById("fp_rk_" + i).value) || (i + 1);
+        list[i].team = document.getElementById("fp_tm_" + i).value.trim();
+        list[i].group = document.getElementById("fp_gr_" + i).value.trim();
+        list[i].matches = Number(document.getElementById("fp_mt_" + i).value) || 0;
+        list[i].placePts = Number(document.getElementById("fp_pl_" + i).value) || 0;
+        list[i].killPts = Number(document.getElementById("fp_kl_" + i).value) || 0;
+        list[i].total = Number(document.getElementById("fp_tt_" + i).value) || (list[i].placePts + list[i].killPts);
+      }
+      saveState(true);
+      alert("Points Table saved live!");
+    }
+
+    function addPointRow() {
+      var nextRank = state.config.POINTS_TABLE.length + 1;
+      state.config.POINTS_TABLE.push({
+        rank: nextRank, team: "NEW SQUAD", group: "Group A", matches: 1, placePts: 0, killPts: 0, total: 0
+      });
+      saveState(true);
+    }
+
+    function saveSponsorshipForm() {
+      var s = state.config.SPONSORSHIP;
+      s.sectionTitle = document.getElementById("fs_stitle").value.trim();
+      s.sectionSubtitle = document.getElementById("fs_ssub").value.trim();
+      s.giveTitle = document.getElementById("fs_gtitle").value.trim();
+      s.giveDesc = document.getElementById("fs_gdesc").value.trim();
+      s.givePerks = document.getElementById("fs_gperks").value.trim();
+      s.takeTitle = document.getElementById("fs_ttitle").value.trim();
+      s.takeDesc = document.getElementById("fs_tdesc").value.trim();
+      s.takeReqs = document.getElementById("fs_treqs").value.trim();
+      saveState(true);
+      alert("Sponsorship config saved live!");
+    }
+
+    function render() {
+      var cfg = state.config;
+      var u = getUser();
+      var team = u ? getTeam(u.teamId) : null;
+      var ownerOk = isOwner(u);
+      var staffOk = isStaffOrOwner(u);
+
+      document.getElementById("headerLogo").innerHTML = crestSvg(42);
+      document.getElementById("hdrTitle").textContent = cfg.BRAND.name;
+      document.getElementById("hdrSub").textContent = cfg.BRAND.taglineTop;
+      document.getElementById("footerLeft").innerHTML =
+        '<strong style="color:#f6d365;">' + cfg.BRAND.name + '</strong> • ' + cfg.BRAND.taglineBottom +
+        ' | Founder: ' + cfg.LEADERSHIP.founder + ' | Owner: ' + cfg.LEADERSHIP.owner + ' | Caster: ' + cfg.LEADERSHIP.caster;
+      document.getElementById("cloudPill").textContent = cloudStatusText;
+
+      var hdrRight = '<button class="btn btn-outline" onclick="if(' + ownerOk + '){activeTab=\'admin\';render();}else{modalType=\'admincode\';render();}">' +
+        (ownerOk ? '⚡ Admin Panel' : '🔐 Admin') + '</button>';
+      if (u) {
+        hdrRight += '<div style="padding:6px 12px;border-radius:10px;background:#14161f;border:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;gap:10px;">' +
+          '<div><div style="font-size:12px;font-weight:700;">' + u.ign + '</div>' +
+          '<div style="font-size:10px;font-family:monospace;color:#f6d365;">' + u.id + ' • ' + u.role + '</div></div>' +
+          '<button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="signOut()">✕</button></div>';
+      } else {
+        hdrRight += '<button class="btn btn-gold" onclick="modalType=\'auth\';authTab=\'signin\';render();">Sign In</button>';
+      }
+      document.getElementById("headerActions").innerHTML = hdrRight;
+
+      // MAIN NAV (Exact tabs from Screenshot 1 + Admin Panel)
+      var mainNav = [
+        ["home", "Home"],
+        ["team", "My Team"],
+        ["tournaments", "Tournaments"],
+        ["sponsorship", "Sponsorship"],
+        ["points", "Points & Roster"],
+        ["lobby", "Match Lobby"],
+        ["live", "Live & Socials"],
+        ["admin", "Admin Panel"]
+      ];
+      var navHtml = "";
+      for (var i = 0; i < mainNav.length; i++) {
+        var id = mainNav[i][0];
+        var lbl = mainNav[i][1];
+        var cls = "nav-pill " + (activeTab === id ? "active " : "") + (id === "admin" ? "admin-pill" : "");
+        var act = (id === "admin" && !ownerOk) ? "modalType='admincode';render();" : "activeTab='" + id + "';render();";
+        navHtml += '<div class="' + cls + '" onclick="' + act + '">' + lbl + '</div>';
+      }
+      document.getElementById("navBar").innerHTML = navHtml;
+
+      // MODALS
+      var modalHtml = "";
+      if (cfg.WELCOME_MODAL.enabled && !welcomeClosed && !u && !modalType) {
+        modalHtml =
+          '<div class="modal-backdrop"><div class="modal-card" style="text-align:center;">' +
+            '<div style="margin-bottom:10px;">' + crestSvg(76) + '</div>' +
+            '<span class="badge">' + cfg.BRAND.taglineTop + '</span>' +
+            '<h2 class="font-display gold-text" style="margin:12px 0 8px;">' + cfg.WELCOME_MODAL.title + '</h2>' +
+            '<p class="muted" style="margin-bottom:18px;">' + cfg.WELCOME_MODAL.subtitle + '</p>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">' +
+              '<button class="btn btn-gold" onclick="welcomeClosed=true;saveSession();modalType=\'auth\';authTab=\'signup\';render();">Create Divine ID</button>' +
+              '<button class="btn btn-outline" onclick="welcomeClosed=true;saveSession();modalType=\'auth\';authTab=\'signin\';render();">Sign In</button>' +
+            '</div>' +
+            '<button class="btn btn-dark" style="width:100%;" onclick="welcomeClosed=true;saveSession();render();">Continue as Guest</button>' +
+          '</div></div>';
+      } else if (modalType === "auth") {
+        modalHtml =
+          '<div class="modal-backdrop"><div class="modal-card">' +
+            '<button onclick="modalType=null;render();" style="position:absolute;top:12px;right:16px;background:none;border:none;color:#aaa;font-size:22px;cursor:pointer;">×</button>' +
+            '<h3 class="font-display gold-text" style="margin-top:0;">DIVINE SERVER LOGIN</h3>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">' +
+              '<button class="btn ' + (authTab === 'signin' ? 'btn-gold' : 'btn-dark') + '" onclick="authTab=\'signin\';render();">Sign In</button>' +
+              '<button class="btn ' + (authTab === 'signup' ? 'btn-gold' : 'btn-dark') + '" onclick="authTab=\'signup\';render();">New Divine ID</button>' +
+            '</div>' +
+            (authTab === "signin"
+              ? '<label>Divine ID or IGN</label><input id="inKey" placeholder="DE-1001 or Dragon" />' +
+                '<label>4-Digit PIN</label><input id="inPin" type="password" maxlength="4" placeholder="••••" />' +
+                '<button class="btn btn-gold" style="width:100%;" onclick="submitSignIn()">Sign In</button>' +
+                '<p class="muted" style="font-size:11px;margin-top:10px;">Dragon: DE-1001 (1111) | Gary: DE-1002 (2222)</p>'
+              : '<label>In-Game Name (IGN)</label><input id="upIgn" placeholder="Your IGN" />' +
+                '<label>4-Digit PIN</label><input id="upPin" type="password" maxlength="4" placeholder="e.g. 4321" />' +
+                '<button class="btn btn-gold" style="width:100%;" onclick="submitSignUp()">Create Divine ID</button>') +
+          '</div></div>';
+      } else if (modalType === "admincode") {
+        modalHtml =
+          '<div class="modal-backdrop"><div class="modal-card">' +
+            '<button onclick="modalType=null;render();" style="position:absolute;top:12px;right:16px;background:none;border:none;color:#aaa;font-size:22px;cursor:pointer;">×</button>' +
+            '<h3 class="font-display gold-text" style="margin-top:0;">ADMIN PANEL ACCESS</h3>' +
+            '<input id="admCodeBox" type="password" placeholder="Enter Admin Access Code" />' +
+            '<button class="btn btn-gold" style="width:100%;" onclick="checkAdminCode()">Unlock Admin Panel</button>' +
+          '</div></div>';
+      }
+      document.getElementById("modalHost").innerHTML = modalHtml;
+
+      var main = document.getElementById("mainView");
+
+      if (activeTab === "home") {
+        main.innerHTML =
+          '<div class="hero-card">' +
+            '<div>' +
+              '<span class="badge">' + cfg.BRAND.taglineTop + '</span>' +
+              '<h1 class="font-display gold-text" style="font-size:36px;margin:12px 0 6px;">' + cfg.BRAND.name + '</h1>' +
+              '<div class="font-gaming" style="font-size:19px;font-weight:700;color:#e4e4e7;margin-bottom:10px;">' + cfg.BRAND.taglineBottom + '</div>' +
+              '<p class="muted" style="margin-bottom:18px;">' + cfg.LEADERSHIP.bio + '</p>' +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+                '<button class="btn btn-gold" onclick="activeTab=\'team\';render();">My Team</button>' +
+                '<button class="btn btn-outline" onclick="activeTab=\'tournaments\';render();">Tournaments</button>' +
+                '<button class="btn btn-dark" onclick="activeTab=\'lobby\';render();">Match Lobby</button>' +
+                '<button class="btn btn-dark" onclick="activeTab=\'sponsorship\';render();">Sponsorship</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:center;">' + crestSvg(145) +
+              '<div class="muted" style="margin-top:10px;font-size:12px;">Founder: <strong style="color:#f6d365;">' + cfg.LEADERSHIP.founder + '</strong> • Owner: <strong style="color:#f6d365;">' + cfg.LEADERSHIP.owner + '</strong> • Caster: <strong style="color:#f6d365;">' + cfg.LEADERSHIP.caster + '</strong></div>' +
+            '</div>' +
+          '</div>';
+      } else if (activeTab === "team") {
+        if (!u) {
+          main.innerHTML = '<div class="card" style="text-align:center;padding:32px;"><h2 class="font-display gold-text">MY TEAM</h2><p class="muted">Sign in to create or join your squad.</p><button class="btn btn-gold" onclick="modalType=\'auth\';render();">Sign In</button></div>';
+        } else if (team) {
+          var memRows = "";
+          for (var m = 0; m < team.members.length; m++) {
+            var mid = team.members[m];
+            var mobj = { id: mid, ign: "Player" };
+            for (var x = 0; x < state.users.length; x++) { if (state.users[x].id === mid) { mobj = state.users[x]; break; } }
+            memRows += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#07080b;border:1px solid rgba(255,255,255,0.08);margin-bottom:8px;">' +
+              '<span><strong>' + mobj.ign + '</strong> • <span style="font-family:monospace;color:#f6d365;">' + mobj.id + '</span>' + (mobj.id === team.captainId ? ' <span class="badge">CAPTAIN</span>' : '') + '</span>' +
+              ((team.captainId === u.id && mobj.id !== u.id) ? '<button class="btn btn-danger" style="padding:4px 9px;font-size:11px;" onclick="removeMember(\'' + team.id + '\',\'' + mobj.id + '\')">Kick</button>' : '') +
+              '</div>';
+          }
+          main.innerHTML =
+            '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
+              '<div><span class="badge">[' + team.tag + ']</span><h2 class="font-display" style="margin:6px 0 0;">' + team.name + '</h2></div>' +
+              '<div class="idp-box" style="padding:10px 14px;text-align:center;"><div style="font-size:10px;color:#aaa;">INVITE CODE</div><div style="font-family:monospace;font-size:17px;font-weight:800;color:#f6d365;">' + team.id + '</div></div>' +
+            '</div>' + memRows +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">' +
+              '<button class="btn btn-gold" onclick="activeTab=\'tournaments\';render();">Register in Tournament →</button>' +
+              '<button class="btn btn-danger" onclick="removeMember(\'' + team.id + '\',\'' + u.id + '\')">Leave Team</button>' +
+            '</div></div>';
+        } else {
+          main.innerHTML =
+            '<div class="grid-2">' +
+              '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">Create Team</h3><label>Team Name</label><input id="tName" placeholder="e.g. DIVINE ELITE" /><label>Team Tag</label><input id="tTag" maxlength="5" placeholder="e.g. DVN" /><button class="btn btn-gold" style="width:100%;" onclick="doCreateTeam()">Create Squad</button></div>' +
+              '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">Join Team</h3><label>Invite Code</label><input id="tCode" placeholder="e.g. TEAM-101" /><button class="btn btn-outline" style="width:100%;" onclick="doJoinTeam()">Join Squad</button></div>' +
+            '</div>';
+        }
+      } else if (activeTab === "tournaments") {
+        var tHtml = '<div class="grid-2">';
+        for (var t = 0; t < cfg.TOURNAMENTS.length; t++) {
+          var tr = cfg.TOURNAMENTS[t];
+          var regDone = false;
+          if (team) {
+            for (var r = 0; r < state.registrations.length; r++) {
+              if (state.registrations[r].tournamentId === tr.id && state.registrations[r].teamId === team.id) { regDone = true; break; }
+            }
+          }
+          tHtml += '<div class="card"><div style="display:flex;justify-content:space-between;"><span class="badge">' + tr.status + '</span><strong style="color:#f6d365;">' + tr.prizePool + '</strong></div>' +
+            '<h3 class="font-display" style="margin:10px 0 4px;">' + tr.title + '</h3>' +
+            '<div style="font-size:12px;color:#d4af37;margin-bottom:8px;">' + tr.game + ' • ' + tr.slots + '</div>' +
+            '<p class="muted" style="margin-bottom:14px;">' + tr.rules + '</p>' +
+            (regDone ? '<button class="btn btn-success" style="width:100%;" disabled>✓ Registered (' + team.name + ')</button>'
+              : '<button class="btn btn-gold" style="width:100%;" onclick="doRegTournament(\'' + tr.id + '\')">' + (team ? 'Register ' + team.name : 'Join/Create Team First') + '</button>') +
+            '</div>';
+        }
+        tHtml += '</div>';
+        main.innerHTML = tHtml;
+      } else if (activeTab === "sponsorship") {
+        var sp = cfg.SPONSORSHIP;
+        main.innerHTML =
+          '<div class="card"><h2 class="font-display gold-text" style="margin:0 0 4px;">' + sp.sectionTitle + '</h2><p class="muted" style="margin:0;">' + sp.sectionSubtitle + '</p></div>' +
+          '<div class="grid-2">' +
+            '<div class="card"><span class="badge">GIVE • SPONSORSHIP</span><h3 class="font-display gold-text" style="margin:10px 0 6px;">' + sp.giveTitle + '</h3><p class="muted">' + sp.giveDesc + '</p><p class="muted" style="color:#d4af37;font-size:12px;">' + sp.givePerks + '</p>' +
+              '<label>Brand / Partner Name</label><input id="spGiveName" placeholder="Brand or Sponsor Name" />' +
+              '<label>Contact (Discord / Email)</label><input id="spGiveContact" placeholder="Contact details" />' +
+              '<label>Partnership Proposal</label><textarea id="spGiveMsg" rows="3" placeholder="Details..."></textarea>' +
+              '<button class="btn btn-gold" style="width:100%;" onclick="state.sponsorships.unshift({mode:\'GIVE\',name:document.getElementById(\'spGiveName\').value,contact:document.getElementById(\'spGiveContact\').value,msg:document.getElementById(\'spGiveMsg\').value});saveState(true);alert(\'Give Sponsorship submitted!\');">Submit Sponsorship Offer</button></div>' +
+            '<div class="card"><span class="badge">TAKE • SPONSORSHIP</span><h3 class="font-display gold-text" style="margin:10px 0 6px;">' + sp.takeTitle + '</h3><p class="muted">' + sp.takeDesc + '</p><p class="muted" style="color:#d4af37;font-size:12px;">' + sp.takeReqs + '</p>' +
+              '<label>Squad / Creator Name + Divine ID</label><input id="spTakeName" placeholder="e.g. Dragon • DE-1001" />' +
+              '<label>Channel / Social / Discord</label><input id="spTakeContact" placeholder="Link or handle" />' +
+              '<label>Stats & Sponsorship Request</label><textarea id="spTakeMsg" rows="3" placeholder="Details..."></textarea>' +
+              '<button class="btn btn-outline" style="width:100%;" onclick="state.sponsorships.unshift({mode:\'TAKE\',name:document.getElementById(\'spTakeName\').value,contact:document.getElementById(\'spTakeContact\').value,msg:document.getElementById(\'spTakeMsg\').value});saveState(true);alert(\'Take Sponsorship request submitted!\');">Submit Sponsorship Request</button></div>' +
+          '</div>';
+      } else if (activeTab === "points") {
+        var pRows = "";
+        for (var p = 0; p < cfg.POINTS_TABLE.length; p++) {
+          var row = cfg.POINTS_TABLE[p];
+          pRows += '<tr><td style="color:#f6d365;font-weight:800;">#' + row.rank + '</td><td><strong>' + row.team + '</strong></td><td class="muted">' + row.group + '</td><td>' + row.matches + '</td><td>' + row.placePts + '</td><td>' + row.killPts + '</td><td style="color:#f6d365;font-weight:800;">' + row.total + '</td></tr>';
+        }
+        main.innerHTML =
+          '<div class="card"><h2 class="font-display gold-text" style="margin-top:0;">POINTS & ROSTER</h2>' +
+          '<p class="muted" style="margin-bottom:14px;">' + cfg.LEADERSHIP.rosterSummary + ' • Founder: ' + cfg.LEADERSHIP.founder + ' | Owner: ' + cfg.LEADERSHIP.owner + ' | Caster: ' + cfg.LEADERSHIP.caster + '</p>' +
+          '<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Squad</th><th>Group</th><th>Matches</th><th>Place Pts</th><th>Kill Pts</th><th>Total</th></tr></thead><tbody>' + pRows + '</tbody></table></div></div>';
+      } else if (activeTab === "lobby") {
+        var chList = "";
+        var curLob = cfg.MATCH_LOBBIES[0];
+        for (var l = 0; l < cfg.MATCH_LOBBIES.length; l++) {
+          var lb = cfg.MATCH_LOBBIES[l];
+          if (lb.id === selectedLobbyId) curLob = lb;
+          var canOpen = staffOk || (team && lb.allowedTeams.indexOf(team.id) !== -1);
+          chList += '<button class="channel-item ' + (lb.id === selectedLobbyId ? 'active' : '') + '" onclick="selectedLobbyId=\'' + lb.id + '\';render();">' +
+            '<span># ' + lb.channel + '</span><span>' + (canOpen ? '🔓' : '🔒') + '</span></button>';
+        }
+        var unlocked = staffOk || (team && curLob.allowedTeams.indexOf(team.id) !== -1);
+        main.innerHTML =
+          '<div class="lobby-shell">' +
+            '<div class="lobby-sidebar"><div style="font-size:11px;font-weight:800;color:#d4af37;letter-spacing:1.4px;margin-bottom:10px;">MATCH LOBBIES</div>' + chList + '</div>' +
+            '<div style="padding:20px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:12px;margin-bottom:16px;">' +
+                '<div><h3 class="font-display" style="margin:0;"># ' + curLob.channel + '</h3><div style="font-size:12px;color:#d4af37;margin-top:4px;">' + curLob.group + ' • ' + curLob.map + ' • ' + curLob.time + '</div></div>' +
+                '<span class="badge">' + curLob.status + '</span>' +
+              '</div>' +
+              (unlocked
+                ? '<div class="grid-2" style="margin-bottom:12px;">' +
+                    '<div class="idp-box"><div style="font-size:11px;color:#aaa;">ROOM ID</div><div class="idp-val">' + curLob.roomId + '</div></div>' +
+                    '<div class="idp-box"><div style="font-size:11px;color:#aaa;">PASSWORD</div><div class="idp-val">' + curLob.pass + '</div></div>' +
+                  '</div><p class="muted">' + curLob.note + '</p>'
+                : '<div style="text-align:center;padding:34px 12px;"><div style="font-size:32px;">🔒</div><h4 class="font-display">PRIVATE LOBBY IDP</h4><p class="muted">Only assigned squads in <strong>' + curLob.group + '</strong> and Staff can view Room ID & Password.</p></div>') +
+            '</div>' +
+          '</div>';
+      } else if (activeTab === "live") {
+        main.innerHTML =
+          '<div class="card"><span class="badge">' + cfg.BRAND.liveStatus + '</span><h2 class="font-display gold-text" style="margin:10px 0 6px;">LIVE & SOCIALS</h2><p class="muted">' + cfg.BRAND.streamNote + '</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">' +
+            '<a class="btn btn-gold" href="' + cfg.BRAND.youtubeUrl + '" target="_blank" style="text-decoration:none;">YouTube (@DIVINE_ESPORTSff)</a>' +
+            '<a class="btn btn-outline" href="' + cfg.BRAND.discordUrl + '" target="_blank" style="text-decoration:none;">Discord Server</a>' +
+            '<a class="btn btn-dark" href="' + cfg.BRAND.instagramUrl + '" target="_blank" style="text-decoration:none;">Instagram</a>' +
+          '</div></div>';
+      } else if (activeTab === "admin") {
+        if (!ownerOk) {
+          main.innerHTML = '<div class="card" style="text-align:center;padding:32px;"><h2 class="font-display gold-text">ADMIN PANEL LOCKED</h2><button class="btn btn-gold" onclick="modalType=\'admincode\';render();">Enter Access Code</button></div>';
+          return;
+        }
+
+        // ADMIN SUB-TABS (Exact match to Screenshot 2)
+        var admTabs = [
+          ["brand", "Brand & Media"],
+          ["leadership", "Leadership & Roster"],
+          ["tournaments", "Tournaments"],
+          ["lobbies", "Lobbies & IDP"],
+          ["points", "Points Table"],
+          ["sponsorship", "Sponsorship"],
+          ["roles", "Roles & Staff"],
+          ["codebox", "{ } Code Box"]
+        ];
+        var subBar = "";
+        for (var a = 0; a < admTabs.length; a++) {
+          subBar += '<button class="adm-pill ' + (adminTab === admTabs[a][0] ? 'active' : '') + '" onclick="adminTab=\'' + admTabs[a][0] + '\';render();">' + admTabs[a][1] + '</button>';
+        }
+
+        var topBox =
+          '<div class="card">' +
+            '<div style="font-size:11px;font-weight:800;letter-spacing:1.6px;color:#d4af37;margin-bottom:10px;">VISUAL FORM EDITOR • LIVE CODE BOX</div>' +
+            '<div class="admin-subbar">' + subBar + '</div>' +
+          '</div>';
+
+        var bodyBox = "";
+        if (adminTab === "brand") {
+          bodyBox =
+            '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">Brand & Media (Direct Form Edit)</h3>' +
+            '<div class="grid-2">' +
+              '<div><label>Brand Name</label><input id="f_b_name" value="' + cfg.BRAND.name + '" /></div>' +
+              '<div><label>Top Tagline</label><input id="f_b_tag1" value="' + cfg.BRAND.taglineTop + '" /></div>' +
+              '<div><label>Bottom Tagline</label><input id="f_b_tag2" value="' + cfg.BRAND.taglineBottom + '" /></div>' +
+              '<div><label>Logo Image URL</label><input id="f_b_logo" value="' + cfg.BRAND.logoUrl + '" placeholder="https://..." /></div>' +
+              '<div><label>YouTube URL</label><input id="f_b_yt" value="' + cfg.BRAND.youtubeUrl + '" /></div>' +
+              '<div><label>Discord URL</label><input id="f_b_dc" value="' + cfg.BRAND.discordUrl + '" /></div>' +
+              '<div><label>Instagram URL</label><input id="f_b_ig" value="' + cfg.BRAND.instagramUrl + '" /></div>' +
+              '<div><label>Live Banner Status</label><input id="f_b_live" value="' + cfg.BRAND.liveStatus + '" /></div>' +
+            '</div>' +
+            '<label>Stream / Live Note</label><textarea id="f_b_snote" rows="2">' + cfg.BRAND.streamNote + '</textarea>' +
+            '<button class="btn btn-gold" onclick="saveBrandForm()">Save Brand & Media</button></div>';
+        } else if (adminTab === "leadership") {
+          bodyBox =
+            '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">Leadership, Roster & Access</h3>' +
+            '<div class="grid-3">' +
+              '<div><label>Founder</label><input id="f_l_founder" value="' + cfg.LEADERSHIP.founder + '" /></div>' +
+              '<div><label>Owner</label><input id="f_l_owner" value="' + cfg.LEADERSHIP.owner + '" /></div>' +
+              '<div><label>Caster</label><input id="f_l_caster" value="' + cfg.LEADERSHIP.caster + '" /></div>' +
+            '</div>' +
+            '<label>Roster Summary</label><input id="f_l_roster" value="' + cfg.LEADERSHIP.rosterSummary + '" />' +
+            '<label>Organization Bio</label><textarea id="f_l_bio" rows="2">' + cfg.LEADERSHIP.bio + '</textarea>' +
+            '<div class="grid-2">' +
+              '<div><label>Admin Access Code</label><input id="f_a_code" value="' + cfg.ACCESS_CONTROL.adminCode + '" /></div>' +
+              '<div><label>Auto-Grant Owner on Login</label><select id="f_a_auto"><option value="true" ' + (cfg.ACCESS_CONTROL.autoGrantOwner ? 'selected' : '') + '>Enabled (True)</option><option value="false" ' + (!cfg.ACCESS_CONTROL.autoGrantOwner ? 'selected' : '') + '>Disabled (False)</option></select></div>' +
+            '</div>' +
+            '<button class="btn btn-gold" onclick="saveLeadershipForm()">Save Leadership & Roster</button></div>';
+        } else if (adminTab === "tournaments") {
+          var tEdit = "";
+          for (var ti = 0; ti < cfg.TOURNAMENTS.length; ti++) {
+            var trItem = cfg.TOURNAMENTS[ti];
+            tEdit += '<div class="card"><h4 class="font-display gold-text" style="margin-top:0;">' + trItem.id + ' • Edit Form</h4>' +
+              '<div class="grid-2">' +
+                '<div><label>Title</label><input id="ft_title_' + ti + '" value="' + trItem.title + '" /></div>' +
+                '<div><label>Game / Mode</label><input id="ft_game_' + ti + '" value="' + trItem.game + '" /></div>' +
+                '<div><label>Status</label><input id="ft_status_' + ti + '" value="' + trItem.status + '" /></div>' +
+                '<div><label>Prize Pool</label><input id="ft_prize_' + ti + '" value="' + trItem.prizePool + '" /></div>' +
+                '<div><label>Slots</label><input id="ft_slots_' + ti + '" value="' + trItem.slots + '" /></div>' +
+              '</div>' +
+              '<label>Rules</label><textarea id="ft_rules_' + ti + '" rows="2">' + trItem.rules + '</textarea></div>';
+          }
+          bodyBox = tEdit + '<div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-gold" onclick="saveTournamentsForm()">Save All Tournaments</button><button class="btn btn-outline" onclick="addTournamentItem()">+ Add Tournament</button></div>';
+        } else if (adminTab === "lobbies") {
+          var lEdit = '<div class="grid-2">';
+          for (var li = 0; li < cfg.MATCH_LOBBIES.length; li++) {
+            var lbItem = cfg.MATCH_LOBBIES[li];
+            lEdit += '<div class="card"><h4 class="font-display gold-text" style="margin-top:0;">Lobby #' + (li + 1) + '</h4>' +
+              '<label>Channel Name</label><input id="fl_ch_' + li + '" value="' + lbItem.channel + '" />' +
+              '<label>Group Label</label><input id="fl_grp_' + li + '" value="' + lbItem.group + '" />' +
+              '<label>Map</label><input id="fl_map_' + li + '" value="' + lbItem.map + '" />' +
+              '<label>Time</label><input id="fl_time_' + li + '" value="' + lbItem.time + '" />' +
+              '<label>Status</label><input id="fl_st_' + li + '" value="' + lbItem.status + '" />' +
+              '<label>Room ID</label><input id="fl_rid_' + li + '" value="' + lbItem.roomId + '" />' +
+              '<label>Room Password</label><input id="fl_pw_' + li + '" value="' + lbItem.pass + '" />' +
+              '<label>Allowed Team IDs (comma separated)</label><input id="fl_tm_' + li + '" value="' + lbItem.allowedTeams.join(", ") + '" />' +
+              '<label>Lobby Note</label><input id="fl_note_' + li + '" value="' + lbItem.note + '" /></div>';
+          }
+          lEdit += '</div><button class="btn btn-gold" onclick="saveLobbiesForm()">Save Lobbies & IDP</button>';
+          bodyBox = lEdit;
+        } else if (adminTab === "points") {
+          var pEdit = '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">Edit Points Table Rows</h3>';
+          for (var pi = 0; pi < cfg.POINTS_TABLE.length; pi++) {
+            var ptRow = cfg.POINTS_TABLE[pi];
+            pEdit += '<div style="display:grid;grid-template-columns:70px 1.4fr 1fr 80px 80px 80px 90px;gap:8px;margin-bottom:8px;">' +
+              '<input id="fp_rk_' + pi + '" type="number" value="' + ptRow.rank + '" placeholder="Rank" />' +
+              '<input id="fp_tm_' + pi + '" value="' + ptRow.team + '" placeholder="Squad" />' +
+              '<input id="fp_gr_' + pi + '" value="' + ptRow.group + '" placeholder="Group" />' +
+              '<input id="fp_mt_' + pi + '" type="number" value="' + ptRow.matches + '" placeholder="M" />' +
+              '<input id="fp_pl_' + pi + '" type="number" value="' + ptRow.placePts + '" placeholder="Pos" />' +
+              '<input id="fp_kl_' + pi + '" type="number" value="' + ptRow.killPts + '" placeholder="Kill" />' +
+              '<input id="fp_tt_' + pi + '" type="number" value="' + ptRow.total + '" placeholder="Total" />' +
+              '</div>';
+          }
+          pEdit += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;"><button class="btn btn-gold" onclick="savePointsForm()">Save Points Table</button><button class="btn btn-outline" onclick="addPointRow()">+ Add Squad Row</button></div></div>';
+          bodyBox = pEdit;
+        } else if (adminTab === "sponsorship") {
+          var spCfg = cfg.SPONSORSHIP;
+          var entriesHtml = "";
+          if (state.sponsorships.length > 0) {
+            entriesHtml = '<div class="card"><h4 class="font-display gold-text" style="margin-top:0;">Submitted Give / Take Entries (' + state.sponsorships.length + ')</h4>';
+            for (var si = 0; si < state.sponsorships.length; si++) {
+              var se = state.sponsorships[si];
+              entriesHtml += '<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:13px;"><span class="badge">' + se.mode + '</span> <strong>' + se.name + '</strong> (' + se.contact + ') — ' + se.msg + '</div>';
+            }
+            entriesHtml += '</div>';
+          }
+          bodyBox =
+            '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">Sponsorship (Give & Take Form Editor)</h3>' +
+            '<div class="grid-2">' +
+              '<div><label>Section Title</label><input id="fs_stitle" value="' + spCfg.sectionTitle + '" /></div>' +
+              '<div><label>Section Subtitle</label><input id="fs_ssub" value="' + spCfg.sectionSubtitle + '" /></div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div class="idp-box"><h4 class="gold-text" style="margin:0 0 8px;">GIVE (Provide Sponsorship)</h4>' +
+                '<label>Give Title</label><input id="fs_gtitle" value="' + spCfg.giveTitle + '" />' +
+                '<label>Give Description</label><input id="fs_gdesc" value="' + spCfg.giveDesc + '" />' +
+                '<label>Give Tiers / Perks</label><textarea id="fs_gperks" rows="2">' + spCfg.givePerks + '</textarea></div>' +
+              '<div class="idp-box"><h4 class="gold-text" style="margin:0 0 8px;">TAKE (Request Sponsorship)</h4>' +
+                '<label>Take Title</label><input id="fs_ttitle" value="' + spCfg.takeTitle + '" />' +
+                '<label>Take Description</label><input id="fs_tdesc" value="' + spCfg.takeDesc + '" />' +
+                '<label>Take Requirements</label><textarea id="fs_treqs" rows="2">' + spCfg.takeReqs + '</textarea></div>' +
+            '</div>' +
+            '<button class="btn btn-gold" onclick="saveSponsorshipForm()">Save Sponsorship Config</button></div>' + entriesHtml;
+        } else if (adminTab === "roles") {
+          var rBox = '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">Roles & Staff Assignment</h3>';
+          for (var ri = 0; ri < state.users.length; ri++) {
+            var us = state.users[ri];
+            rBox += '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
+              '<span><strong>' + us.ign + '</strong> • <span style="font-family:monospace;color:#f6d365;">' + us.id + '</span> <span class="badge">' + us.role + '</span></span>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button class="btn btn-dark" style="padding:5px 10px;font-size:11px;" onclick="state.users[' + ri + '].role=\'PLAYER\';saveState(true);">Player</button>' +
+                '<button class="btn btn-outline" style="padding:5px 10px;font-size:11px;" onclick="state.users[' + ri + '].role=\'STAFF\';saveState(true);">Staff</button>' +
+                '<button class="btn btn-gold" style="padding:5px 10px;font-size:11px;" onclick="state.users[' + ri + '].role=\'OWNER\';saveState(true);">Owner</button>' +
+              '</div></div>';
+          }
+          rBox += '</div>';
+          bodyBox = rBox;
+        } else if (adminTab === "codebox") {
+          bodyBox =
+            '<div class="card"><h3 class="font-display gold-text" style="margin-top:0;">{ } Live Code Box (Full State JSON)</h3>' +
+            '<p class="muted">Direct edit ke liye upar wale visual tabs use karo, aur raw JSON edit karna ho toh yahan se save kar sakte ho.</p>' +
+            '<textarea id="rawCodeBox" rows="16" style="font-family:monospace;font-size:12px;">' + JSON.stringify(state.config, null, 2) + '</textarea>' +
+            '<button class="btn btn-gold" onclick="try{state.config=JSON.parse(document.getElementById(\'rawCodeBox\').value);saveState(true);alert(\'Code Box Saved!\');}catch(e){alert(\'Invalid JSON\');}">Apply Code Box</button></div>';
+        }
+
+        main.innerHTML = topBox + bodyBox;
+      }
+    }
+
+    render();
+  </script>
+
+  <!-- FIREBASE REAL-TIME SYNC (divine-esportsff) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    try {
+      var app = initializeApp({
+        apiKey: "AIzaSyB4XEMB35R2ug3tIfpPfpPFxuOnZFyIjck",
+        authDomain: "divine-esportsff.firebaseapp.com",
+        projectId: "divine-esportsff",
+        storageBucket: "divine-esportsff.firebasestorage.app",
+        messagingSenderId: "838684205081",
+        appId: "1:838684205081:web:bd31f53d2a1817531cca88"
+      });
+      var db = getFirestore(app);
+      var ref = doc(db, "divine_esports", "live_platform_v6");
+
+      window.pushCloudState = function(payload) {
+        setDoc(ref, { payload: JSON.stringify(payload), updatedAt: Date.now() }, { merge: true })
+          .then(function() {
+            if (window.updateCloudLabel) window.updateCloudLabel("🟢 Saved & Synced (divine-esportsff)");
+          })
+          .catch(function() {
+            if (window.updateCloudLabel) window.updateCloudLabel("⚠️ Check Firestore Rules");
+          });
+      };
+
+      onSnapshot(ref, function(snap) {
+        if (snap.exists() && snap.data().payload && window.applyCloudState) {
+          window.applyCloudState(JSON.parse(snap.data().payload));
+        } else if (window.updateCloudLabel) {
+          window.updateCloudLabel("🟢 Firebase Connected (divine-esportsff)");
+        }
+      }, function() {
+        if (window.updateCloudLabel) window.updateCloudLabel("⚠️ Check Firestore Rules");
+      });
+    } catch (e) {
+      if (window.updateCloudLabel) window.updateCloudLabel("Local Mode");
+    }
+  </script>
+</body>
+</html>
