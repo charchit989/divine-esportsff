@@ -10,11 +10,8 @@
   <style>
     :root {
       --bg-main: #060608;
-      --bg-card: #0e0f14;
-      --bg-panel: #13151d;
       --gold: #d4af37;
       --gold-light: #f6d365;
-      --gold-dark: #8c6a18;
       --border-gold: rgba(212, 175, 55, 0.28);
     }
     * { box-sizing: border-box; }
@@ -53,10 +50,7 @@
       color: #070709;
       box-shadow: 0 4px 18px rgba(212, 175, 55, 0.28);
     }
-    .btn-gold:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
+    .btn-gold:hover { transform: translateY(-1px); filter: brightness(1.08); }
     .btn-outline {
       background: rgba(212, 175, 55, 0.08);
       color: #f6d365;
@@ -80,7 +74,6 @@
       border: 1px solid rgba(16, 185, 129, 0.4);
     }
 
-    /* HEADER & NAV */
     header {
       position: sticky;
       top: 0;
@@ -99,12 +92,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
+    .brand-box { display: flex; align-items: center; gap: 12px; cursor: pointer; }
     .nav-bar {
       max-width: 1200px;
       margin: 0 auto;
@@ -132,7 +120,6 @@
       border-color: rgba(212, 175, 55, 0.45);
     }
 
-    /* LAYOUT & CARDS */
     main {
       flex: 1;
       max-width: 1200px;
@@ -191,7 +178,6 @@
     }
     input:focus, textarea:focus { outline: none; border-color: #f6d365; }
 
-    /* LOBBY DISCORD LAYOUT */
     .lobby-shell {
       display: grid;
       grid-template-columns: 270px 1fr;
@@ -242,13 +228,11 @@
       margin-top: 4px;
     }
 
-    /* TABLE */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 12px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
     th { color: #f6d365; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
 
-    /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -315,9 +299,6 @@
   </footer>
 
   <script>
-    // =========================================================================
-    // CENTRALIZED SITE_CONFIG (Editable inside Admin Panel -> SITE_CONFIG)
-    // =========================================================================
     var DEFAULT_CONFIG = {
       BRAND: {
         name: "DIVINE ESPORTS",
@@ -397,7 +378,7 @@
       ]
     };
 
-    var STORAGE_KEY = "divine_esports_pro_v4";
+    var STORAGE_KEY = "divine_esports_pro_v5";
 
     function freshState() {
       return {
@@ -434,7 +415,7 @@
     var activeTab = "home";
     var selectedLobbyId = "L-A";
     var adminTab = "lobbies";
-    var modalType = null; // 'auth' | 'admincode'
+    var modalType = null;
     var authTab = "signin";
     var cloudStatusText = "Cloud: Connecting...";
 
@@ -496,7 +477,6 @@
       return Boolean(u && u.role === "STAFF");
     }
 
-    // DIVINE CREST SVG (WINGS + CROWN + CYBER SHIELD)
     function crestSvg(size) {
       if (state.config.BRAND.logoUrl) {
         return '<img src="' + state.config.BRAND.logoUrl + '" style="width:' + size + 'px;height:' + size + 'px;border-radius:12px;border:1px solid #d4af37;object-fit:contain;" />';
@@ -515,7 +495,6 @@
         '</svg>';
     }
 
-    // AUTH ACTIONS
     function submitSignIn() {
       var key = document.getElementById("inKey").value.trim().toLowerCase();
       var pin = document.getElementById("inPin").value.trim();
@@ -581,7 +560,6 @@
       }
     }
 
-    // SQUAD & TOURNAMENT ACTIONS
     function doCreateTeam() {
       var u = getUser();
       if (!u) { modalType = "auth"; render(); return; }
@@ -648,7 +626,6 @@
       alert(team.name + " registered successfully!");
     }
 
-    // MAIN RENDER
     function render() {
       var cfg = state.config;
       var u = getUser();
@@ -664,7 +641,6 @@
         ' <span style="margin-left:8px;">| Founder: ' + cfg.LEADERSHIP.founder + ' | Owner: ' + cfg.LEADERSHIP.owner + ' | Caster: ' + cfg.LEADERSHIP.caster + '</span>';
       document.getElementById("cloudPill").textContent = cloudStatusText;
 
-      // HEADER RIGHT
       var hdrRight = '<button class="btn btn-outline" onclick="if(' + ownerOk + '){activeTab=\'admin\';render();}else{modalType=\'admincode\';render();}">' +
         (ownerOk ? '⚡ Admin Panel' : '🔐 Admin') + '</button>';
       if (u) {
@@ -677,7 +653,6 @@
       }
       document.getElementById("headerActions").innerHTML = hdrRight;
 
-      // NAV BAR
       var navItems = [
         ["home", "Home"],
         ["squad", "Squad Hub"],
@@ -693,7 +668,6 @@
       }
       document.getElementById("navBar").innerHTML = navHtml;
 
-      // MODALS (WELCOME / AUTH / ADMIN CODE)
       var modalHtml = "";
       if (cfg.WELCOME_MODAL.enabled && !welcomeClosed && !u && !modalType) {
         modalHtml =
@@ -740,7 +714,6 @@
       }
       document.getElementById("modalHost").innerHTML = modalHtml;
 
-      // MAIN TAB VIEWS
       var main = document.getElementById("mainView");
 
       if (activeTab === "home") {
@@ -954,7 +927,6 @@
     render();
   </script>
 
-  <!-- FIREBASE REAL-TIME SYNC (divine-esportsff) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -969,7 +941,7 @@
         appId: "1:838684205081:web:bd31f53d2a1817531cca88"
       });
       var db = getFirestore(app);
-      var ref = doc(db, "divine_esports", "live_platform_v4");
+      var ref = doc(db, "divine_esports", "live_platform_v5");
 
       window.pushCloudState = function(payload) {
         setDoc(ref, { payload: JSON.stringify(payload), updatedAt: Date.now() }, { merge: true })
